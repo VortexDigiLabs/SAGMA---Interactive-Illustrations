@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAGMA Dry Destoner — Interactive 3D Operating Principle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-stone: #F6F7F4;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #FFFFFF;
+      --border: #D8E1DB;
+      --emerald-dark: #00382B;
+      --emerald: #005A32;
+      --emerald-soft: #E8F3EE;
+      --gold: #C49A45;
+      --gold-bright: #FDB813;
+      --ink: #0D1B14;
+      --muted: #475A50;
+      --danger: #C62828;
+      --warn: #B45309;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-stone);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .heading { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* ================= TOP BAR ================= */
+    #top-hud {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(13, 27, 20, 0.06);
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--emerald-dark);
+      color: var(--gold-bright);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.4px;
+    }
+
+    .brand h1 { font-size: 13.5px; font-weight: 800; color: var(--emerald-dark); line-height: 1.15; }
+    .brand span { font-size: 11px; color: var(--muted); display: block; }
+
+    .hud-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    .ctrl-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      background: #F4F6F4;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .hud-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .hud-btn:hover:not(:disabled) { border-color: var(--emerald); color: var(--emerald-dark); background: var(--emerald-soft); }
+    .hud-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .hud-btn.active { background: var(--emerald); border-color: var(--emerald); color: #FFFFFF; }
+    .hud-btn.gold-btn { background: #FFF8E6; border-color: #E2B857; color: #7C5300; }
+    .hud-btn.gold-btn:hover { background: #FDECB8; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 72px;
+      height: 4px;
+      background: #CBD6CF;
+      border-radius: 99px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--emerald);
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .mono-val { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--emerald-dark); min-width: 38px; text-align: right; }
+
+    /* ================= STATUS PILL ================= */
+    #regime-pill {
+      position: fixed;
+      top: 70px;
+      left: 14px;
+      z-index: 16;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid #B7DFC9;
+      background: #ECF8F1;
+      color: var(--emerald-dark);
+      box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+      transition: all 0.2s ease;
+    }
+    #regime-pill.warn { background: #FEF6E7; border-color: #F2C97D; color: var(--warn); }
+    #regime-pill.danger { background: #FDECEC; border-color: #F2B5B5; color: var(--danger); }
+
+    /* ================= LEGEND ================= */
+    #legend {
+      position: fixed;
+      left: 14px;
+      bottom: 68px;
+      z-index: 15;
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .leg-row { display: flex; align-items: center; gap: 7px; }
+    .swatch { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.18); flex-shrink: 0; }
+
+    /* ================= 3D PINS ================= */
+    #pins-layer { position: fixed; inset: 0; z-index: 12; pointer-events: none; overflow: hidden; }
+
+    .pin-marker {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pin-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface-solid);
+      border: 2px solid var(--emerald);
+      color: var(--emerald-dark);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(0, 56, 43, 0.22);
+      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+    }
+
+    .pin-marker:hover .pin-dot,
+    .pin-marker.active .pin-dot {
+      transform: scale(1.14);
+      background: var(--emerald);
+      color: #FFFFFF;
+      border-color: var(--gold-bright);
+    }
+
+    .pin-label {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateX(-4px);
+      transition: all 0.16s ease;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .pin-marker:hover .pin-label,
+    .pin-marker.active .pin-label { opacity: 1; transform: translateX(0); }
+
+    /* ================= INSTRUCTOR CARD ================= */
+    #inspector-card {
+      position: fixed;
+      top: 72px;
+      right: 14px;
+      width: 345px;
+      max-width: calc(100vw - 28px);
+      max-height: calc(100vh - 150px);
+      overflow-y: auto;
+      z-index: 25;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      box-shadow: 0 14px 36px rgba(13, 27, 20, 0.14);
+      transform: translateX(390px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    #inspector-card.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .pin-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-bottom: 4px;
+    }
+    .card-title { font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.25; }
+
+    .close-btn {
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #F6F7F4;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .close-btn:hover { background: #E8F3EE; color: var(--emerald-dark); }
+
+    .instructor-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #F6F7F4;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--emerald-dark);
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .instructor-row strong { display: block; font-size: 12.5px; color: var(--ink); }
+    .instructor-row span { font-size: 11px; color: var(--muted); }
+
+    .script-box {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      background: #FAFBFA;
+      border-left: 3px solid var(--emerald);
+      padding: 10px 11px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 11px;
+      user-select: text;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      gap: 6px;
+    }
+
+    /* ================= SINGLE-ROW BOTTOM DOCK ================= */
+    #bottom-bar {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      max-width: calc(100vw - 20px);
+    }
+
+    .pin-dock {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 8px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(13, 27, 20, 0.08);
+      overflow-x: auto;
+    }
+
+    .dock-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .dock-btn .n {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      font-size: 10.5px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+    .dock-btn:hover { border-color: var(--emerald); background: var(--emerald-soft); }
+    .dock-btn.active { background: var(--emerald); border-color: var(--emerald); color: #FFFFFF; }
+    .dock-btn.active .n { background: var(--gold-bright); color: var(--emerald-dark); }
+
+    /* ================= STEP-BY-STEP QUIZ MODAL ================= */
+    #quiz-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(13, 27, 20, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #quiz-overlay.open { display: flex; }
+
+    .quiz-modal {
+      width: 600px;
+      max-width: 100%;
+      max-height: 88vh;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 24px 56px rgba(13, 27, 20, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .quiz-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .quiz-head h2 { font-size: 16px; font-weight: 800; color: var(--emerald-dark); }
+    .quiz-stepper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 18px;
+      background: #F6F7F4;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .step-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+    .step-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .step-pill.current { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .step-pill.ok { background: #E8F3EE; border-color: var(--emerald); color: var(--emerald-dark); }
+    .step-pill.bad { background: #FDECEC; border-color: var(--danger); color: var(--danger); }
+
+    .quiz-body { padding: 18px; flex: 1; min-height: 0; overflow-y: auto; }
+    .quiz-q { font-size: 14.5px; font-weight: 700; color: var(--ink); margin: 10px 0 12px; line-height: 1.4; }
+    .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+    .opt-btn {
+      text-align: left;
+      appearance: none;
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #FAFBFA;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--emerald); background: var(--emerald-soft); }
+    .opt-btn.correct { background: #E8F3EE; border-color: var(--emerald); color: var(--emerald-dark); font-weight: 600; }
+    .opt-btn.wrong { background: #FDECEC; border-color: var(--danger); color: var(--danger); }
+    .quiz-fb { margin-top: 10px; font-size: 12.5px; min-height: 18px; }
+
+    .quiz-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #F6F7F4;
+    }
+
+    @media (max-width: 860px) {
+      .dock-btn .lbl { display: none; }
+      #legend { display: none; }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- TOP HUD -->
+  <header id="top-hud">
+    <div class="brand">
+      <div class="brand-mark">SG</div>
+      <div>
+        <h1>Dry Destoner (120/120 Series)</h1>
+        <span>SAGMA Module W3 &bull; Density Separation Lab</span>
+      </div>
+    </div>
+
+    <div class="hud-controls">
+      <div class="ctrl-pill">
+        <span>Suction</span>
+        <input id="suction-slider" type="range" min="380" max="620" value="500" />
+        <span id="suction-val" class="mono-val">500 Pa</span>
+      </div>
+
+      <div class="ctrl-pill">
+        <span>Tilt</span>
+        <input id="tilt-slider" type="range" min="4" max="9" step="0.5" value="7" />
+        <span id="tilt-val" class="mono-val">7.0&deg;</span>
+      </div>
+
+      <div class="ctrl-pill">
+        <button id="btn-explode" class="hud-btn" style="padding:3px 7px;">Explode</button>
+        <input id="explode-slider" type="range" min="0" max="100" value="0" />
+        <span id="explode-val" class="mono-val">0%</span>
+      </div>
+
+      <button id="btn-product" class="hud-btn active">White Maize</button>
+      <button id="btn-airflow" class="hud-btn active">Airflow</button>
+      <button id="btn-xray" class="hud-btn">X-Ray</button>
+      <button id="btn-speed" class="hud-btn">Speed: 1x</button>
+      <button id="btn-reset" class="hud-btn">Reset</button>
+      <button id="btn-quiz" class="hud-btn gold-btn">Quiz (<span id="quiz-badge">0/5</span>)</button>
+    </div>
+  </header>
+
+  <div id="regime-pill">Optimal fluidization (~500 Pa &bull; &gt;99.5% stone removal)</div>
+
+  <aside id="legend">
+    <div class="leg-row"><span id="leg-grain-swatch" class="swatch" style="background:#F6F3EB;"></span> <span id="leg-grain-label">White Maize (Fluidized, Downhill -X)</span></div>
+    <div class="leg-row"><span class="swatch" style="background:#4B4E53;"></span> Heavy Stones / Glass (Mesh Grip, Uphill +X)</div>
+    <div class="leg-row"><span class="swatch" style="background:#0E8A56;"></span> Upward Aspiration Air Stream (~500 Pa)</div>
+  </aside>
+
+  <div id="pins-layer"></div>
+
+  <!-- INSTRUCTOR CARD -->
+  <section id="inspector-card">
+    <div class="card-top">
+      <div>
+        <span id="card-badge" class="pin-tag">Pin 1 of 5</span>
+        <h2 id="card-title" class="card-title">Product Inlet &amp; Feed Plate</h2>
+      </div>
+      <button id="btn-close-card" class="close-btn">&times;</button>
+    </div>
+
+    <div class="instructor-row">
+      <div id="card-avatar" class="avatar">AW</div>
+      <div>
+        <strong id="card-instructor">Aisha Wheatley</strong>
+        <span id="card-role">QA Specialist | SA Female</span>
+      </div>
+    </div>
+
+    <p id="card-script" class="script-box"></p>
+
+    <div class="card-footer">
+      <button id="btn-card-quiz" class="hud-btn gold-btn">Answer Q<span id="card-qnum">1</span></button>
+      <div style="display:flex; gap:6px;">
+        <button id="btn-prev-pin" class="hud-btn">&larr; Prev</button>
+        <button id="btn-next-pin" class="hud-btn active">Next &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SINGLE-ROW BOTTOM PIN DOCK -->
+  <nav id="bottom-bar">
+    <div class="pin-dock">
+      <button class="dock-btn" data-pin="0"><span class="n">1</span><span class="lbl">Product Inlet</span></button>
+      <button class="dock-btn" data-pin="1"><span class="n">2</span><span class="lbl">Separating Screen</span></button>
+      <button class="dock-btn" data-pin="2"><span class="n">3</span><span class="lbl">Upward Air Stream</span></button>
+      <button class="dock-btn" data-pin="3"><span class="n">4</span><span class="lbl">Cleaned Product</span></button>
+      <button class="dock-btn" data-pin="4"><span class="n">5</span><span class="lbl">Stone Discharge</span></button>
+    </div>
+  </nav>
+
+  <!-- STEP-BY-STEP QUIZ MODAL -->
+  <div id="quiz-overlay">
+    <div class="quiz-modal">
+      <div class="quiz-head">
+        <h2>SAGMA Dry Destoner — 5-Question Assessment</h2>
+        <button id="btn-close-quiz" class="close-btn">&times;</button>
+      </div>
+      <div class="quiz-stepper">
+        <div id="quiz-pills" class="step-pills"></div>
+        <span id="quiz-score" style="font-size:12px; font-weight:700; color:#005A32;">Score: 0 / 5</span>
+      </div>
+      <div id="quiz-body" class="quiz-body"></div>
+      <div class="quiz-foot">
+        <div style="display:flex; gap:6px;">
+          <button id="btn-q-prev" class="hud-btn">&larr; Previous</button>
+          <button id="btn-q-next" class="hud-btn active">Next Question &rarr;</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-q-reset" class="hud-btn">Reset</button>
+          <button id="btn-q-close" class="hud-btn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const PIN_DATA = [
+      {
+        id: 1,
+        title: 'Product Inlet & Feed Plate',
+        instructor: 'Aisha Wheatley',
+        initials: 'AW',
+        role: 'QA Specialist | SA Female',
+        script: "Raw grain and heavy impurities enter at the top-right V-shaped feed hopper and build up against an adjustable feed plate, creating a grain seal that blocks pirate air from entering the aspiration chamber.",
+        assemblyKey: 'hood',
+        localAnchor: new THREE.Vector3(0.55, 3.05, 0.45),
+        camPos: new THREE.Vector3(1.65, 3.45, 3.45),
+        camTarget: new THREE.Vector3(0.55, 2.75, 0.0),
+        quiz: {
+          q: 'Why is a Dry Destoner required after standard size-grading sieves?',
+          opts: [
+            'It separates same-size stones, glass, and metal purely by density (specific gravity)',
+            'It grinds kernels into flour before the roller mills',
+            'It washes grain using high-pressure water'
+          ],
+          correct: 0
+        }
+      },
+      {
+        id: 2,
+        title: 'Separating Screen & Eccentric Drive',
+        instructor: 'Caleb Millstone',
+        initials: 'CM',
+        role: 'Milling Engineer | SA Male',
+        script: "The inclined stoning deck (5°–8°) has fine woven wire mesh on top and perforated sheet metal underneath. Twin eccentric vibratory motors at 1,440 RPM throw heavy stones uphill along the deck.",
+        assemblyKey: 'deck',
+        localAnchor: new THREE.Vector3(0.0, 1.56, 0.78),
+        camPos: new THREE.Vector3(-0.35, 2.1, 3.95),
+        camTarget: new THREE.Vector3(0.0, 1.42, 0.05),
+        quiz: {
+          q: 'Why does grain build up against the adjustable feed plate at Inlet 1?',
+          opts: [
+            'To create a grain seal that blocks pirate air from entering the chamber',
+            'To cool down the vibratory motors',
+            'To crush stones before they touch the wire mesh'
+          ],
+          correct: 0
+        }
+      },
+      {
+        id: 3,
+        title: 'Upward Air Stream & Air Cushion',
+        instructor: 'Nadia Branwell',
+        initials: 'NB',
+        role: 'Science Instructor | SA Female',
+        script: "Negative pressure (~12 mbar / ~500 Pa across the deck) draws air uniformly upward through the perforated mesh, fluidizing lighter kernels into a buoyant air cushion while dense stones remain on the screen.",
+        assemblyKey: 'hood',
+        localAnchor: new THREE.Vector3(-0.92, 2.68, 0.45),
+        camPos: new THREE.Vector3(-1.85, 3.1, 3.75),
+        camTarget: new THREE.Vector3(-0.8, 2.25, 0.0),
+        quiz: {
+          q: 'Which direction do fluidized grain kernels vs. heavy stones travel on the inclined deck?',
+          opts: [
+            'Fluidized grain floats downhill to the lower-left outlet; stones climb uphill to the upper-right trap',
+            'Both grain and stones travel uphill together',
+            'Clean grain drops through the wire mesh underneath'
+          ],
+          correct: 0
+        }
+      },
+      {
+        id: 4,
+        title: 'Cleaned Product Flow',
+        instructor: 'Thabo Maizewell',
+        initials: 'TM',
+        role: 'Lead Instructor | SA Male',
+        script: "Suspended on the fluidized air cushion without touching the vibrating mesh, clean white maize or wheat glides smoothly downhill by gravity into the lower-left discharge chute, safe for First Break roller mills.",
+        assemblyKey: 'base',
+        localAnchor: new THREE.Vector3(-1.82, 0.96, 0.56),
+        camPos: new THREE.Vector3(-3.35, 1.85, 3.4),
+        camTarget: new THREE.Vector3(-1.62, 1.02, 0.0),
+        quiz: {
+          q: 'What is the dual-layer construction of the stoning deck?',
+          opts: [
+            'Fine woven wire mesh on top with perforated sheet metal underneath',
+            'Solid steel plate with rubber ribs',
+            'Dual magnetic conveyor belts'
+          ],
+          correct: 0
+        }
+      },
+      {
+        id: 5,
+        title: 'High-Density Matter Discharge',
+        instructor: 'Aisha Wheatley',
+        initials: 'AW',
+        role: 'QA Specialist | SA Female',
+        script: "Stones, glass, and non-ferrous metals sink through the air cushion, grip the vibrating mesh, and climb uphill into the upper-right stone trap—preventing chipped roll flutes and dust-spark fire hazards.",
+        assemblyKey: 'base',
+        localAnchor: new THREE.Vector3(1.94, 1.56, 0.45),
+        camPos: new THREE.Vector3(3.4, 2.35, 3.35),
+        camTarget: new THREE.Vector3(1.75, 1.48, 0.0),
+        quiz: {
+          q: 'What happens if a stone bypasses the destoner and hits the First Break roller mill?',
+          opts: [
+            'It chips steel roll flutes and can strike a spark inside a dusty casing (fire/explosion hazard)',
+            'It dissolves harmlessly into the flour stream',
+            'It automatically bounces back into the feed hopper'
+          ],
+          correct: 0
+        }
+      }
+    ];
+
+    // =========================================================================
+    // SCENE, STUDIO ENVIRONMENT & RENDERER (LIGHTWEIGHT & CRISP)
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#F6F7F4');
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
+    const DEFAULT_CAM_POS = new THREE.Vector3(-2.1, 2.75, 7.1);
+    const DEFAULT_CAM_TARGET = new THREE.Vector3(0.05, 1.52, 0.0);
+    camera.position.copy(DEFAULT_CAM_POS);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    container.appendChild(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    scene.environment = pmrem.fromScene(roomEnv, 0.04).texture;
+    roomEnv.dispose();
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(DEFAULT_CAM_TARGET);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.minDistance = 2.2;
+    controls.maxDistance = 14.0;
+    controls.maxPolarAngle = Math.PI * 0.495;
+    controls.update();
+
+    // 3-Point Bright Architectural Studio Lighting
+    const keyLight = new THREE.DirectionalLight(0xFFF9F0, 2.2);
+    keyLight.position.set(6, 9, 6);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.left = -5;
+    keyLight.shadow.camera.right = 5;
+    keyLight.shadow.camera.top = 5;
+    keyLight.shadow.camera.bottom = -5;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xE2F0FA, 1.0);
+    fillLight.position.set(-6, 4.5, 4);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xFFFFFF, 0.65);
+    rimLight.position.set(0, 5.5, -6);
+    scene.add(rimLight);
+
+    scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xD8E0DC, 0.55));
+
+    // Studio Floor & Architectural Grid
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(40, 40),
+      new THREE.MeshStandardMaterial({ color: 0xEFF2EE, roughness: 0.9, metalness: 0.02 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(24, 24, 0xCBD6CF, 0xDFE6E1);
+    grid.position.y = 0.004;
+    scene.add(grid);
+
+    // =========================================================================
+    // PROCEDURAL PBR MATERIALS
+    // =========================================================================
+    function makeBrushedTex() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y++) {
+        const v = 114 + Math.floor(Math.random() * 28);
+        ctx.fillStyle = `rgb(${v},${v},${v})`;
+        ctx.fillRect(0, y, 256, 1);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(3, 3);
+      return t;
+    }
+
+    function makeWireMeshTex() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#333D42';
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = '#DCE4E9';
+      ctx.lineWidth = 2.4;
+      for (let i = 0; i <= 256; i += 12) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+      }
+      ctx.fillStyle = '#182024';
+      for (let x = 3; x < 256; x += 12) {
+        for (let y = 3; y < 256; y += 12) ctx.fillRect(x, y, 6, 6);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(16, 7);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    const brushedTex = makeBrushedTex();
+    const wireMeshTex = makeWireMeshTex();
+
+    const matEmerald = new THREE.MeshStandardMaterial({ color: 0x005A32, metalness: 0.18, roughness: 0.42 });
+    const matEmeraldHousing = new THREE.MeshStandardMaterial({ color: 0x005A32, metalness: 0.18, roughness: 0.42, side: THREE.DoubleSide });
+    const matStainless = new THREE.MeshStandardMaterial({ color: 0xD4DDE3, metalness: 0.85, roughness: 0.24, bumpMap: brushedTex, bumpScale: 0.008 });
+    const matStainlessDark = new THREE.MeshStandardMaterial({ color: 0x8E9BA5, metalness: 0.82, roughness: 0.30, bumpMap: brushedTex, bumpScale: 0.01 });
+    const matMotor = new THREE.MeshStandardMaterial({ color: 0xC4CFD6, metalness: 0.80, roughness: 0.28 });
+    const matRubber = new THREE.MeshStandardMaterial({ color: 0x1D2124, metalness: 0.05, roughness: 0.88 });
+    const matSpring = new THREE.MeshStandardMaterial({ color: 0x76838D, metalness: 0.86, roughness: 0.26 });
+    const matIron = new THREE.MeshStandardMaterial({ color: 0x2C343A, metalness: 0.65, roughness: 0.50 });
+    const matMesh = new THREE.MeshStandardMaterial({ map: wireMeshTex, bumpMap: wireMeshTex, bumpScale: 0.018, metalness: 0.78, roughness: 0.34, side: THREE.DoubleSide });
+    const matGlass = new THREE.MeshPhysicalMaterial({ color: 0xE6F7FF, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.05, ior: 1.49, side: THREE.DoubleSide });
+
+    // =========================================================================
+    // FLUSH-WELDED 4-ASSEMBLY DRY DESTONER GEOMETRY
+    // =========================================================================
+    const machineRoot = new THREE.Group();
+    scene.add(machineRoot);
+
+    const DECK_CENTER_Y = 1.48;
+    const DECK_LENGTH = 3.45;
+    const DECK_WIDTH = 1.24;
+
+    const state = {
+      suctionPa: 500,
+      tiltDeg: 7.0,
+      explodeTarget: 0,
+      explodeCurrent: 0,
+      product: 'maize', // 'maize' (#F6F3EB) | 'wheat' (#D8B26E)
+      showAirflow: true,
+      xray: false,
+      speed: 1.0,
+      activePin: -1,
+      camAnim: false,
+      camGoalPos: DEFAULT_CAM_POS.clone(),
+      camGoalTarget: DEFAULT_CAM_TARGET.clone(),
+      quizAnswers: new Array(5).fill(null),
+      quizStep: 0
+    };
+
+    function getDeckAngleRad() { return state.tiltDeg * Math.PI / 180; }
+    function getDeckY(x) { return DECK_CENTER_Y + x * Math.tan(getDeckAngleRad()); }
+
+    function addM(geo, mat, parent, p = [0, 0, 0], r = [0, 0, 0]) {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(p[0], p[1], p[2]);
+      m.rotation.set(r[0], r[1], r[2]);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    }
+
+    // 1. BASE & DRIVES
+    const assembly_base_drives = new THREE.Group();
+    machineRoot.add(assembly_base_drives);
+
+    function createHBeam(len, h, w, mat) {
+      const g = new THREE.Group();
+      addM(new THREE.BoxGeometry(len, 0.028, w), mat, g, [0, h / 2 - 0.014, 0]);
+      addM(new THREE.BoxGeometry(len, 0.028, w), mat, g, [0, -h / 2 + 0.014, 0]);
+      addM(new THREE.BoxGeometry(len, h - 0.056, 0.026), mat, g, [0, 0, 0]);
+      return g;
+    }
+
+    [[-1.42, -0.72, 0.44], [1.42, -0.72, 0.88], [-1.42, 0.72, 0.44], [1.42, 0.72, 0.88]].forEach(([fx, fz, h]) => {
+      addM(new THREE.BoxGeometry(0.34, 0.036, 0.30), matEmerald, assembly_base_drives, [fx, 0.018, fz]);
+      addM(new THREE.BoxGeometry(0.16, h, 0.16), matEmerald, assembly_base_drives, [fx, 0.036 + h / 2, fz]);
+    });
+
+    const fSkid = createHBeam(3.05, 0.16, 0.14, matEmerald); fSkid.position.set(0, 0.24, 0.72); assembly_base_drives.add(fSkid);
+    const rSkid = createHBeam(3.05, 0.16, 0.14, matEmerald); rSkid.position.set(0, 0.24, -0.72); assembly_base_drives.add(rSkid);
+    [-1.42, 1.42].forEach(cx => {
+      const c = createHBeam(1.42, 0.16, 0.14, matEmerald); c.rotation.y = Math.PI / 2; c.position.set(cx, 0.24, 0); assembly_base_drives.add(c);
+    });
+    const cHigh = createHBeam(1.42, 0.16, 0.14, matEmerald); cHigh.rotation.y = Math.PI / 2; cHigh.position.set(1.42, 0.80, 0); assembly_base_drives.add(cHigh);
+
+    [[-1.42, 0.54, -0.72], [1.42, 0.98, -0.72], [-1.42, 0.54, 0.72], [1.42, 0.98, 0.72]].forEach(([rx, ry, rz]) => {
+      addM(new THREE.CylinderGeometry(0.135, 0.135, 0.025, 20), matIron, assembly_base_drives, [rx, ry - 0.06, rz]);
+      addM(new THREE.CylinderGeometry(0.115, 0.125, 0.11, 20), matRubber, assembly_base_drives, [rx, ry, rz]);
+      addM(new THREE.CylinderGeometry(0.135, 0.135, 0.025, 20), matIron, assembly_base_drives, [rx, ry + 0.06, rz]);
+    });
+
+    const subFrame = new THREE.Group();
+    subFrame.position.set(0, 0.86, 0);
+    subFrame.rotation.z = 0.175;
+    assembly_base_drives.add(subFrame);
+    addM(new THREE.BoxGeometry(3.55, 0.14, 0.12), matEmerald, subFrame, [0, 0.05, 0.72]);
+    addM(new THREE.BoxGeometry(3.55, 0.14, 0.12), matEmerald, subFrame, [0, 0.05, -0.72]);
+    addM(new THREE.BoxGeometry(2.6, 0.08, 1.32), matEmerald, subFrame, [0, -0.10, 0]);
+
+    function makeSpring(r, h, turns, tube) {
+      const pts = [];
+      for (let i = 0; i <= 72; i++) {
+        const t = i / 72;
+        const a = t * turns * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * r, t * h, Math.sin(a) * r));
+      }
+      return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 72, tube, 8, false);
+    }
+    const springGeo = makeSpring(0.072, 0.30, 6, 0.017);
+    [[-1.12, 0.72, 0.68], [1.26, 1.18, 0.68], [-1.12, 0.72, -0.68], [1.26, 1.18, -0.68]].forEach(([sx, sy, sz]) => {
+      addM(new THREE.CylinderGeometry(0.09, 0.09, 0.025, 16), matIron, assembly_base_drives, [sx, sy, sz]);
+      addM(springGeo, matSpring, assembly_base_drives, [sx, sy + 0.01, sz]);
+      addM(new THREE.CylinderGeometry(0.09, 0.09, 0.025, 16), matIron, assembly_base_drives, [sx, sy + 0.31, sz]);
+    });
+
+    function createMotor() {
+      const g = new THREE.Group();
+      addM(new THREE.CylinderGeometry(0.15, 0.15, 0.32, 20), matMotor, g);
+      addM(new THREE.CylinderGeometry(0.168, 0.168, 0.14, 20), matStainless, g, [0, 0.23, 0]);
+      addM(new THREE.CylinderGeometry(0.168, 0.168, 0.14, 20), matStainless, g, [0, -0.23, 0]);
+      const finGeo = new THREE.BoxGeometry(0.014, 0.30, 0.045);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const f = addM(finGeo, matMotor, g, [Math.cos(a) * 0.152, 0, Math.sin(a) * 0.152]);
+        f.rotation.y = -a;
+      }
+      addM(new THREE.BoxGeometry(0.24, 0.30, 0.09), matStainlessDark, g, [0.14, 0, 0]);
+      addM(new THREE.BoxGeometry(0.11, 0.13, 0.11), matIron, g, [-0.16, 0, 0.04]);
+      return g;
+    }
+
+    const mLeft = createMotor(); mLeft.position.set(-2.06, 1.18, 0.18); mLeft.rotation.set(0.06, 0.20, 0.28); assembly_base_drives.add(mLeft);
+    const mRight = createMotor(); mRight.position.set(2.06, 1.72, -0.15); mRight.rotation.set(-0.06, Math.PI + 0.20, -0.25); assembly_base_drives.add(mRight);
+
+    // Chutes
+    addM(new THREE.BoxGeometry(0.46, 0.34, 0.84), matStainless, assembly_base_drives, [-1.78, 0.86, 0.30], [0, 0, 0.12]);
+    const cFun = new THREE.CylinderGeometry(0.24, 0.13, 0.42, 4); cFun.rotateY(Math.PI / 4);
+    addM(cFun, matStainless, assembly_base_drives, [-1.82, 0.56, 0.32]);
+    addM(new THREE.CylinderGeometry(0.135, 0.135, 0.10, 18), matStainlessDark, assembly_base_drives, [-1.82, 0.34, 0.32]);
+
+    addM(new THREE.BoxGeometry(0.42, 0.32, 0.78), matStainless, assembly_base_drives, [1.88, 1.48, 0.20], [0, 0, -0.10]);
+    const rFun = new THREE.CylinderGeometry(0.21, 0.12, 0.48, 4); rFun.rotateY(Math.PI / 4);
+    addM(rFun, matStainless, assembly_base_drives, [1.90, 1.12, 0.20]);
+    addM(new THREE.CylinderGeometry(0.125, 0.125, 0.10, 18), matStainlessDark, assembly_base_drives, [1.90, 0.88, 0.20]);
+
+    // 2. SEPARATING DECK
+    const assembly_separating_deck = new THREE.Group();
+    machineRoot.add(assembly_separating_deck);
+    const deckTilt = new THREE.Group();
+    deckTilt.position.set(0, DECK_CENTER_Y, 0);
+    assembly_separating_deck.add(deckTilt);
+
+    addM(new THREE.BoxGeometry(DECK_LENGTH, 0.022, DECK_WIDTH), matMesh, deckTilt);
+    addM(new THREE.BoxGeometry(DECK_LENGTH - 0.18, 0.025, DECK_WIDTH - 0.08), matStainlessDark, deckTilt, [0, -0.16, 0]);
+    addM(new THREE.CylinderGeometry(0.07, 0.07, 0.06, 18), matStainless, deckTilt, [0.15, -0.10, DECK_WIDTH / 2 + 0.04], [Math.PI / 2, 0, 0]);
+    addM(new THREE.BoxGeometry(DECK_LENGTH + 0.08, 0.14, 0.055), matStainless, deckTilt, [0, 0.035, DECK_WIDTH / 2 + 0.025]);
+    addM(new THREE.BoxGeometry(DECK_LENGTH + 0.08, 0.14, 0.055), matStainless, deckTilt, [0, 0.035, -DECK_WIDTH / 2 - 0.025]);
+
+    const ribShape = new THREE.Shape();
+    ribShape.moveTo(0, 0); ribShape.lineTo(0.042, 0); ribShape.lineTo(0.034, 0.026); ribShape.lineTo(0, 0.008); ribShape.closePath();
+    const ribGeo = new THREE.ExtrudeGeometry(ribShape, { depth: DECK_WIDTH - 0.08, bevelEnabled: false });
+    ribGeo.translate(-0.02, 0.011, -(DECK_WIDTH - 0.08) / 2);
+    for (let i = 0; i < 10; i++) addM(ribGeo, matStainless, deckTilt, [-DECK_LENGTH * 0.44 + (i / 9) * (DECK_LENGTH * 0.88), 0, 0]);
+
+    [-1.25, -0.42, 0.42, 1.25].forEach(lx => {
+      addM(new THREE.BoxGeometry(0.08, 0.055, 0.028), matStainlessDark, deckTilt, [lx, 0.03, DECK_WIDTH / 2 + 0.066]);
+      addM(new THREE.BoxGeometry(0.03, 0.11, 0.024), matStainless, deckTilt, [lx, 0.08, DECK_WIDTH / 2 + 0.086], [0.22, 0, 0]);
+    });
+
+    // 3. UPPER CUTAWAY HOUSING (FLUSH-WELDED NOSE WINDOW)
+    const assembly_upper_housing = new THREE.Group();
+    machineRoot.add(assembly_upper_housing);
+
+    const rearShape = new THREE.Shape();
+    rearShape.moveTo(-1.92, 0.90); rearShape.lineTo(1.94, 1.56); rearShape.lineTo(1.94, 2.38); rearShape.lineTo(-1.92, 2.18); rearShape.closePath();
+    addM(new THREE.ExtrudeGeometry(rearShape, { depth: 0.06, bevelEnabled: false }), matEmeraldHousing, assembly_upper_housing, [0, 0, -0.78]);
+    addM(new THREE.BoxGeometry(0.06, 0.88, 1.54), matEmeraldHousing, assembly_upper_housing, [1.92, 1.98, -0.02]);
+    addM(new THREE.BoxGeometry(0.56, 0.06, 1.54), matEmeraldHousing, assembly_upper_housing, [1.66, 2.38, -0.02]);
+    addM(new THREE.TorusGeometry(0.075, 0.022, 10, 20), matEmerald, assembly_upper_housing, [1.34, 2.46, -0.10]);
+    addM(new THREE.BoxGeometry(1.18, 0.46, 0.06), matEmeraldHousing, assembly_upper_housing, [0.55, 2.66, -0.74]);
+    addM(new THREE.BoxGeometry(0.06, 0.46, 1.48), matEmeraldHousing, assembly_upper_housing, [1.14, 2.66, -0.02]);
+    addM(new THREE.BoxGeometry(0.06, 0.46, 1.48), matEmeraldHousing, assembly_upper_housing, [-0.04, 2.66, -0.02]);
+    addM(new THREE.BoxGeometry(0.06, 0.72, 1.54), matEmeraldHousing, assembly_upper_housing, [-1.92, 1.24, -0.02]);
+
+    // Flush-welded sloped front-left nose panel (-1.92, 1.60) -> (-1.36, 2.22)
+    const nose = new THREE.Group();
+    nose.position.set(-1.64, 1.91, 0.0);
+    nose.rotation.z = 0.836;
+    assembly_upper_housing.add(nose);
+    addM(new THREE.BoxGeometry(0.86, 0.055, 0.34), matEmeraldHousing, nose, [0, 0, -0.60]);
+    addM(new THREE.BoxGeometry(0.86, 0.055, 0.34), matEmeraldHousing, nose, [0, 0,  0.60]);
+    addM(new THREE.BoxGeometry(0.20, 0.055, 0.90), matEmeraldHousing, nose, [-0.33, 0, 0]);
+    addM(new THREE.BoxGeometry(0.20, 0.055, 0.90), matEmeraldHousing, nose, [ 0.33, 0, 0]);
+    addM(new THREE.BoxGeometry(0.50, 0.068, 0.04), matStainlessDark, nose, [0, 0.008,  0.42]);
+    addM(new THREE.BoxGeometry(0.50, 0.068, 0.04), matStainlessDark, nose, [0, 0.008, -0.42]);
+    addM(new THREE.BoxGeometry(0.04, 0.068, 0.88), matStainlessDark, nose, [-0.23, 0.008, 0]);
+    addM(new THREE.BoxGeometry(0.04, 0.068, 0.88), matStainlessDark, nose, [ 0.23, 0.008, 0]);
+    nose.add(new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.02, 0.80), matGlass));
+
+    // 4. ASPIRATION HOOD & FEED HOPPER
+    const assembly_hood_inlet = new THREE.Group();
+    machineRoot.add(assembly_hood_inlet);
+
+    const hopper = new THREE.Group();
+    hopper.position.set(0.55, 2.94, 0.0);
+    assembly_hood_inlet.add(hopper);
+    addM(new THREE.BoxGeometry(0.96, 0.045, 1.06), matStainless, hopper, [0, 0.36, 0]);
+    addM(new THREE.BoxGeometry(0.84, 0.24, 0.04), matStainless, hopper, [0, 0.24, -0.46]);
+    addM(new THREE.BoxGeometry(0.84, 0.24, 0.04), matStainless, hopper, [0, 0.24,  0.46]);
+    addM(new THREE.BoxGeometry(0.04, 0.24, 0.96), matStainless, hopper, [-0.40, 0.24, 0]);
+    addM(new THREE.BoxGeometry(0.04, 0.24, 0.96), matStainless, hopper, [ 0.40, 0.24, 0]);
+    addM(new THREE.BoxGeometry(0.68, 0.62, 0.04), matStainless, hopper, [0, -0.18, -0.42]);
+    addM(new THREE.BoxGeometry(0.04, 0.62, 0.86), matStainless, hopper, [-0.32, -0.18, 0]);
+    addM(new THREE.BoxGeometry(0.04, 0.62, 0.86), matStainless, hopper, [ 0.32, -0.18, 0]);
+    const hGlass = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.58, 0.018), matGlass);
+    hGlass.position.set(0, -0.18, 0.42);
+    hopper.add(hGlass);
+    const hopperPileMat = new THREE.MeshStandardMaterial({ color: 0xF6F3EB, roughness: 0.7 });
+    addM(new THREE.BoxGeometry(0.56, 0.18, 0.72), hopperPileMat, hopper, [0, 0.04, 0]);
+
+    const hoodShape = new THREE.Shape();
+    hoodShape.moveTo(-1.38, 2.22); hoodShape.lineTo(-0.04, 2.28); hoodShape.lineTo(-0.04, 2.94); hoodShape.lineTo(-0.76, 2.94); hoodShape.lineTo(-1.38, 2.48); hoodShape.closePath();
+    addM(new THREE.ExtrudeGeometry(hoodShape, { depth: 0.045, bevelEnabled: false }), matStainless, assembly_hood_inlet, [0, 0, -0.74]);
+    addM(new THREE.BoxGeometry(0.76, 0.045, 1.48), matStainless, assembly_hood_inlet, [-0.40, 2.94, 0]);
+    addM(new THREE.BoxGeometry(0.84, 0.045, 1.48), matStainless, assembly_hood_inlet, [-1.06, 2.68, 0], [0, 0, 0.64]);
+    addM(new THREE.BoxGeometry(0.06, 0.70, 1.52), matStainlessDark, assembly_hood_inlet, [-0.04, 2.62, 0]);
+    addM(new THREE.BoxGeometry(0.54, 0.03, 1.24), matStainlessDark, assembly_hood_inlet, [-0.54, 2.40, -0.04], [0, 0, -0.28]);
+    addM(new THREE.BoxGeometry(0.42, 0.03, 1.24), matStainlessDark, assembly_hood_inlet, [-0.95, 2.24, -0.04], [0, 0, 0.16]);
+
+    const duct = new THREE.Group();
+    duct.position.set(-1.08, 2.74, 0);
+    duct.rotation.z = 0.64;
+    assembly_hood_inlet.add(duct);
+    addM(new THREE.CylinderGeometry(0.26, 0.27, 0.28, 28, 1, true), matStainless, duct, [0, 0.12, 0]);
+    addM(new THREE.TorusGeometry(0.268, 0.022, 10, 28), matStainlessDark, duct, [0, 0.25, 0], [Math.PI / 2, 0, 0]);
+
+    const assemblies = { base: assembly_base_drives, deck: assembly_separating_deck, housing: assembly_upper_housing, hood: assembly_hood_inlet };
+
+    // =========================================================================
+    // DUAL-STREAM PARTICLE PHYSICS (WHITE MAIZE / WHEAT + STONES + AIRFLOW)
+    // =========================================================================
+    const GRAIN_COUNT = 520;
+    const STONE_COUNT = 160;
+    const grainGeo = new THREE.SphereGeometry(0.028, 7, 6);
+    grainGeo.scale(1.35, 0.65, 1.05); // Flat-dent White Maize silhouette
+    const grainMat = new THREE.MeshStandardMaterial({ color: 0xF6F3EB, roughness: 0.52, metalness: 0.04 });
+    const grainMesh = new THREE.InstancedMesh(grainGeo, grainMat, GRAIN_COUNT);
+    grainMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(grainMesh);
+
+    const stoneGeo = new THREE.DodecahedronGeometry(0.040, 0);
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x4B4E53, roughness: 0.85, metalness: 0.12 });
+    const stoneMesh = new THREE.InstancedMesh(stoneGeo, stoneMat, STONE_COUNT);
+    stoneMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(stoneMesh);
+
+    const dummy = new THREE.Object3D();
+    const grains = Array.from({ length: GRAIN_COUNT }, () => ({
+      phase: Math.random() < 0.2 ? 0 : (Math.random() < 0.82 ? 1 : 2),
+      x: 0.30 + Math.random() * 0.50,
+      y: 1.8 + Math.random() * 1.1,
+      z: (Math.random() - 0.5) * 0.82,
+      vx: -0.8, vy: -1.2,
+      fh: 0.06 + Math.random() * 0.15,
+      seed: Math.random() * 6.28,
+      rx: Math.random() * 3, ry: Math.random() * 3, rz: Math.random() * 3,
+      sc: 0.85 + Math.random() * 0.32
+    }));
+    grains.forEach(g => {
+      if (g.phase === 1) { g.x = -1.70 + Math.random() * 2.45; g.y = getDeckY(g.x) + g.fh; }
+      else if (g.phase === 2) { g.x = -1.80; g.y = 0.34 + Math.random() * 0.70; g.z = 0.32; }
+    });
+
+    const stones = Array.from({ length: STONE_COUNT }, () => ({
+      phase: Math.random() < 0.18 ? 0 : (Math.random() < 0.84 ? 1 : 2),
+      x: 0.34 + Math.random() * 0.42,
+      y: 1.8 + Math.random() * 1.1,
+      z: (Math.random() - 0.5) * 0.78,
+      vx: 0.32, vy: -1.8,
+      seed: Math.random() * 6.28,
+      rx: Math.random() * 3, ry: Math.random() * 3, rz: Math.random() * 3,
+      sx: 0.75 + Math.random() * 0.6, sy: 0.65 + Math.random() * 0.5, sz: 0.75 + Math.random() * 0.6
+    }));
+    stones.forEach(s => {
+      if (s.phase === 1) { s.x = 0.25 + Math.random() * 1.45; s.y = getDeckY(s.x) + 0.036; }
+      else if (s.phase === 2) { s.x = 1.90; s.y = 0.85 + Math.random() * 0.82; s.z = 0.20; }
+    });
+
+    const airflowGroup = new THREE.Group();
+    scene.add(airflowGroup);
+    const airArrows = [];
+    const shaftG = new THREE.CylinderGeometry(0.011, 0.011, 0.26, 8);
+    const headG = new THREE.ConeGeometry(0.032, 0.09, 10);
+    for (let ix = 0; ix < 8; ix++) {
+      for (let iz = 0; iz < 2; iz++) {
+        const mat = new THREE.MeshBasicMaterial({ color: 0x0E8A56, transparent: true, opacity: 0.55 });
+        const g = new THREE.Group();
+        const sh = new THREE.Mesh(shaftG, mat); sh.position.y = 0.13;
+        const hd = new THREE.Mesh(headG, mat); hd.position.y = 0.29;
+        g.add(sh, hd);
+        airflowGroup.add(g);
+        airArrows.push({ mesh: g, mat, bx: -1.35 + ix * 0.38, bz: (iz - 0.5) * 0.55, p: (ix * 0.15 + iz * 0.4) % 1 });
+      }
+    }
+
+    // =========================================================================
+    // 3D PINS & UI WIRING
+    // =========================================================================
+    const pinsLayer = document.getElementById('pins-layer');
+    const pinEls = PIN_DATA.map((pin, idx) => {
+      const el = document.createElement('div');
+      el.className = 'pin-marker';
+      el.innerHTML = `<div class="pin-dot">${pin.id}</div><div class="pin-label">${pin.title}</div>`;
+      el.addEventListener('click', (e) => { e.stopPropagation(); selectPin(idx); });
+      pinsLayer.appendChild(el);
+      return el;
+    });
+
+    const dockBtns = document.querySelectorAll('.dock-btn');
+    dockBtns.forEach(b => b.addEventListener('click', () => selectPin(Number(b.dataset.pin))));
+
+    const card = document.getElementById('inspector-card');
+    function selectPin(idx) {
+      state.activePin = idx;
+      const pin = PIN_DATA[idx];
+      pinEls.forEach((el, i) => el.classList.toggle('active', i === idx));
+      dockBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+      document.getElementById('card-badge').textContent = `Pin ${pin.id} of 5`;
+      document.getElementById('card-title').textContent = pin.title;
+      document.getElementById('card-avatar').textContent = pin.initials;
+      document.getElementById('card-instructor').textContent = pin.instructor;
+      document.getElementById('card-role').textContent = pin.role;
+      document.getElementById('card-script').textContent = pin.script;
+      document.getElementById('card-qnum').textContent = pin.id;
+      card.classList.add('open');
+
+      const off = assemblies[pin.assemblyKey].position;
+      state.camGoalPos.copy(pin.camPos).add(off);
+      state.camGoalTarget.copy(pin.camTarget).add(off);
+      state.camAnim = true;
+    }
+
+    document.getElementById('btn-close-card').addEventListener('click', () => {
+      state.activePin = -1;
+      card.classList.remove('open');
+      pinEls.forEach(el => el.classList.remove('active'));
+      dockBtns.forEach(b => b.classList.remove('active'));
+    });
+    document.getElementById('btn-prev-pin').addEventListener('click', () => selectPin((state.activePin + 4) % 5));
+    document.getElementById('btn-next-pin').addEventListener('click', () => selectPin((state.activePin + 1) % 5));
+
+    controls.addEventListener('start', () => { state.camAnim = false; });
+
+    // Sliders & Controls
+    const regimePill = document.getElementById('regime-pill');
+    document.getElementById('suction-slider').addEventListener('input', (e) => {
+      state.suctionPa = Number(e.target.value);
+      document.getElementById('suction-val').textContent = `${state.suctionPa} Pa`;
+      if (state.suctionPa < 440) {
+        regimePill.className = 'warn';
+        regimePill.textContent = 'Low suction (<440 Pa): Stones contaminating clean grain outlet';
+      } else if (state.suctionPa > 560) {
+        regimePill.className = 'danger';
+        regimePill.textContent = 'Excessive suction (>560 Pa): Clean grain pulled into exhaust hood';
+      } else {
+        regimePill.className = '';
+        regimePill.textContent = `Optimal fluidization (${state.suctionPa} Pa • >99.5% stone removal)`;
+      }
+    });
+
+    document.getElementById('tilt-slider').addEventListener('input', (e) => {
+      state.tiltDeg = Number(e.target.value);
+      document.getElementById('tilt-val').textContent = `${state.tiltDeg.toFixed(1)}°`;
+    });
+
+    const expSlider = document.getElementById('explode-slider');
+    const expVal = document.getElementById('explode-val');
+    const btnExp = document.getElementById('btn-explode');
+    function setExplode(p) {
+      state.explodeTarget = p / 100;
+      expSlider.value = p;
+      expVal.textContent = `${p}%`;
+      btnExp.classList.toggle('active', p > 0);
+    }
+    expSlider.addEventListener('input', (e) => setExplode(Number(e.target.value)));
+    btnExp.addEventListener('click', () => setExplode(state.explodeTarget > 0.05 ? 0 : 100));
+
+    const btnProduct = document.getElementById('btn-product');
+    btnProduct.addEventListener('click', () => {
+      state.product = state.product === 'maize' ? 'wheat' : 'maize';
+      const isMaize = state.product === 'maize';
+      const hex = isMaize ? 0xF6F3EB : 0xD8B26E;
+      grainMat.color.setHex(hex);
+      hopperPileMat.color.setHex(hex);
+      btnProduct.textContent = isMaize ? 'White Maize' : 'Soft Wheat';
+      document.getElementById('leg-grain-swatch').style.background = isMaize ? '#F6F3EB' : '#D8B26E';
+      document.getElementById('leg-grain-label').textContent = isMaize ? 'White Maize (Fluidized, Downhill -X)' : 'Soft Wheat (Fluidized, Downhill -X)';
+    });
+
+    const btnAir = document.getElementById('btn-airflow');
+    btnAir.addEventListener('click', () => {
+      state.showAirflow = !state.showAirflow;
+      airflowGroup.visible = state.showAirflow;
+      btnAir.classList.toggle('active', state.showAirflow);
+    });
+
+    const btnXray = document.getElementById('btn-xray');
+    btnXray.addEventListener('click', () => {
+      state.xray = !state.xray;
+      matEmeraldHousing.transparent = state.xray;
+      matEmeraldHousing.opacity = state.xray ? 0.22 : 1.0;
+      matEmeraldHousing.depthWrite = !state.xray;
+      matEmeraldHousing.needsUpdate = true;
+      btnXray.classList.toggle('active', state.xray);
+    });
+
+    const btnSpeed = document.getElementById('btn-speed');
+    btnSpeed.addEventListener('click', () => {
+      state.speed = state.speed === 1.0 ? 0.25 : (state.speed === 0.25 ? 0.0 : 1.0);
+      btnSpeed.textContent = state.speed === 1.0 ? 'Speed: 1x' : (state.speed === 0.25 ? 'Speed: 0.25x' : 'Paused');
+      btnSpeed.classList.toggle('active', state.speed !== 1.0);
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      state.camGoalPos.copy(DEFAULT_CAM_POS);
+      state.camGoalTarget.copy(DEFAULT_CAM_TARGET);
+      state.camAnim = true;
+    });
+
+    // =========================================================================
+    // STEP-BY-STEP 5-QUESTION QUIZ
+    // =========================================================================
+    const qOverlay = document.getElementById('quiz-overlay');
+    const qBody = document.getElementById('quiz-body');
+    const qPills = document.getElementById('quiz-pills');
+    const qScore = document.getElementById('quiz-score');
+    const qBadge = document.getElementById('quiz-badge');
+    const btnQPrev = document.getElementById('btn-q-prev');
+    const btnQNext = document.getElementById('btn-q-next');
+
+    function renderQuiz() {
+      let correct = 0, answered = 0;
+      PIN_DATA.forEach((p, i) => {
+        if (state.quizAnswers[i] !== null) { answered++; if (state.quizAnswers[i] === p.quiz.correct) correct++; }
+      });
+      qScore.textContent = `Score: ${correct} / 5`;
+      qBadge.textContent = `${correct}/5`;
+
+      qPills.innerHTML = '';
+      PIN_DATA.forEach((p, i) => {
+        const b = document.createElement('button');
+        b.className = 'step-pill' + (state.quizStep === i ? ' current' : '');
+        if (state.quizAnswers[i] !== null) b.classList.add(state.quizAnswers[i] === p.quiz.correct ? 'ok' : 'bad');
+        b.textContent = `Q${i + 1}`;
+        b.addEventListener('click', () => { state.quizStep = i; renderQuiz(); });
+        qPills.appendChild(b);
+      });
+      const rb = document.createElement('button');
+      rb.className = 'step-pill' + (state.quizStep === 5 ? ' current' : '');
+      rb.textContent = 'Results';
+      rb.addEventListener('click', () => { state.quizStep = 5; renderQuiz(); });
+      qPills.appendChild(rb);
+
+      qBody.innerHTML = '';
+      if (state.quizStep === 5) {
+        qBody.innerHTML = `<div style="text-align:center; padding:22px 10px;">
+          <div style="font-size:36px; font-weight:800; color:#005A32;">${correct} / 5 (${Math.round(correct * 20)}%)</div>
+          <p style="margin-top:8px; font-size:13.5px; color:#475A50;">${correct === 5 ? 'Mastery achieved! Ready for the First Break milling stage.' : 'Click any Q1–Q5 tab above to review missed items in 3D.'}</p>
+        </div>`;
+        btnQPrev.disabled = false;
+        btnQNext.textContent = 'Restart Quiz';
+        return;
+      }
+
+      const i = state.quizStep;
+      const pin = PIN_DATA[i];
+      const chosen = state.quizAnswers[i];
+
+      const topRow = document.createElement('div');
+      topRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center;';
+      topRow.innerHTML = `<span class="pin-tag">Question ${i + 1} of 5 &bull; Pin ${pin.id}</span>`;
+      const fBtn = document.createElement('button');
+      fBtn.className = 'hud-btn';
+      fBtn.textContent = `Focus 3D Part (Pin ${pin.id})`;
+      fBtn.addEventListener('click', () => { qOverlay.classList.remove('open'); selectPin(i); });
+      topRow.appendChild(fBtn);
+      qBody.appendChild(topRow);
+
+      const qEl = document.createElement('div');
+      qEl.className = 'quiz-q';
+      qEl.textContent = pin.quiz.q;
+      qBody.appendChild(qEl);
+
+      const opts = document.createElement('div');
+      opts.className = 'quiz-opts';
+      pin.quiz.opts.forEach((txt, oi) => {
+        const ob = document.createElement('button');
+        ob.className = 'opt-btn';
+        ob.textContent = `${String.fromCharCode(65 + oi)}. ${txt}`;
+        if (chosen !== null) {
+          ob.disabled = true;
+          if (oi === pin.quiz.correct) ob.classList.add('correct');
+          else if (oi === chosen) ob.classList.add('wrong');
+        }
+        ob.addEventListener('click', () => { state.quizAnswers[i] = oi; renderQuiz(); });
+        opts.appendChild(ob);
+      });
+      qBody.appendChild(opts);
+
+      const fb = document.createElement('div');
+      fb.className = 'quiz-fb';
+      if (chosen !== null) {
+        fb.style.color = chosen === pin.quiz.correct ? '#005A32' : '#C62828';
+        fb.textContent = chosen === pin.quiz.correct ? 'Correct! Click Next Question below to continue.' : 'Not quite — the correct answer is highlighted in green.';
+      }
+      qBody.appendChild(fb);
+
+      btnQPrev.disabled = i === 0;
+      btnQNext.textContent = i < 4 ? 'Next Question \u2192' : 'View Results \u2192';
+    }
+
+    function openQuiz(step = null) {
+      if (typeof step === 'number' && step >= 0 && step < 5) state.quizStep = step;
+      renderQuiz();
+      qOverlay.classList.add('open');
+    }
+
+    btnQPrev.addEventListener('click', () => { if (state.quizStep > 0) { state.quizStep--; renderQuiz(); } });
+    btnQNext.addEventListener('click', () => {
+      if (state.quizStep < 5) { state.quizStep++; renderQuiz(); }
+      else { state.quizAnswers.fill(null); state.quizStep = 0; renderQuiz(); }
+    });
+    document.getElementById('btn-quiz').addEventListener('click', () => openQuiz());
+    document.getElementById('btn-card-quiz').addEventListener('click', () => openQuiz(state.activePin));
+    document.getElementById('btn-close-quiz').addEventListener('click', () => qOverlay.classList.remove('open'));
+    document.getElementById('btn-q-close').addEventListener('click', () => qOverlay.classList.remove('open'));
+    document.getElementById('btn-q-reset').addEventListener('click', () => { state.quizAnswers.fill(null); state.quizStep = 0; renderQuiz(); });
+
+    // =========================================================================
+    // ANIMATION LOOP
+    // =========================================================================
+    const clock = new THREE.Clock();
+    const tmpV = new THREE.Vector3();
+    let simT = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const rawDt = Math.min(clock.getDelta(), 0.05);
+      const dt = rawDt * state.speed;
+      simT += dt;
+
+      state.explodeCurrent += (state.explodeTarget - state.explodeCurrent) * Math.min(1, rawDt * 7.5);
+      const e = state.explodeCurrent;
+      assembly_base_drives.position.set(0, 0, 0);
+      assembly_separating_deck.position.set(0, 0.4 * e, 0);
+      assembly_upper_housing.position.set(0, 1.1 * e, -0.8 * e);
+      assembly_hood_inlet.position.set(0, 2.2 * e, 0);
+
+      deckTilt.rotation.z = getDeckAngleRad();
+      const vib = state.speed > 0 ? Math.sin(simT * 42) * 0.01 : 0;
+      deckTilt.position.set(vib, DECK_CENTER_Y + vib * 0.4, 0);
+
+      const deckOffY = assembly_separating_deck.position.y;
+      const hoodOffY = assembly_hood_inlet.position.y;
+      const isLowAir = state.suctionPa < 440;
+      const isHighAir = state.suctionPa > 560;
+
+      // Update Grains
+      for (let i = 0; i < GRAIN_COUNT; i++) {
+        const g = grains[i];
+        if (dt > 0) {
+          if (g.phase === 0) {
+            g.vy -= 4.8 * dt;
+            g.y += g.vy * dt;
+            const land = getDeckY(g.x) + (isLowAir ? 0.03 : g.fh);
+            if (g.y <= land) { g.y = land; g.phase = 1; g.vx = -0.82; }
+          } else if (g.phase === 1) {
+            if (isHighAir && i % 3 === 0) {
+              // Excessive suction pulls light grain upward into left aspiration hood
+              g.y += 1.65 * dt;
+              g.x += (-1.05 - g.x) * 1.4 * dt;
+              if (g.y > 2.85) { g.phase = 0; g.x = 0.30 + Math.random() * 0.50; g.y = 2.95; g.vy = -1.0; }
+            } else {
+              g.x += (isLowAir ? -0.45 : -0.95) * (state.tiltDeg / 7.0) * dt;
+              const bob = isLowAir ? 0.006 : Math.sin(simT * 11 + g.seed) * 0.03;
+              g.y = getDeckY(g.x) + (isLowAir ? 0.03 : g.fh) + bob;
+              if (g.x <= -1.70) { g.phase = 2; g.vy = -0.8; }
+            }
+          } else {
+            g.x += (-1.82 - g.x) * 3.0 * dt;
+            g.z += (0.32 - g.z) * 2.5 * dt;
+            g.vy -= 5.2 * dt;
+            g.y += g.vy * dt;
+            if (g.y < 0.28) { g.phase = 0; g.x = 0.30 + Math.random() * 0.50; g.y = 2.95; g.z = (Math.random() - 0.5) * 0.72; g.vy = -1.0; }
+          }
+        }
+        const exY = g.phase === 0 ? hoodOffY * Math.max(0, (g.y - 1.6) / 1.4) : (g.phase === 1 ? deckOffY : 0);
+        dummy.position.set(g.x, g.y + exY, g.z);
+        dummy.rotation.set(g.rx + simT, g.ry, g.rz);
+        dummy.scale.setScalar(g.sc);
+        dummy.updateMatrix();
+        grainMesh.setMatrixAt(i, dummy.matrix);
+      }
+      grainMesh.instanceMatrix.needsUpdate = true;
+
+      // Update Stones
+      for (let i = 0; i < STONE_COUNT; i++) {
+        const s = stones[i];
+        if (dt > 0) {
+          if (s.phase === 0) {
+            s.vy -= 6.4 * dt;
+            s.y += s.vy * dt;
+            const dY = getDeckY(s.x) + 0.036;
+            if (s.y <= dY) { s.y = dY; s.phase = 1; }
+          } else if (s.phase === 1) {
+            if (isLowAir && i % 2 === 0) {
+              // Low suction causes stones to slide downhill into clean grain!
+              s.x -= 0.42 * dt;
+              s.y = getDeckY(s.x) + 0.034;
+              if (s.x <= -1.70) { s.phase = 0; s.x = 0.34 + Math.random() * 0.42; s.y = 2.95; s.vy = -1.4; }
+            } else {
+              const hop = Math.abs(Math.sin(simT * 21 + s.seed));
+              s.x += (0.34 * (0.6 + 0.85 * hop)) * (7.0 / state.tiltDeg) * dt;
+              s.y = getDeckY(s.x) + 0.034 + hop * 0.02;
+              if (s.x >= 1.72) { s.phase = 2; s.vy = -0.6; }
+            }
+          } else {
+            s.x += (1.90 - s.x) * 3.0 * dt;
+            s.z += (0.20 - s.z) * 2.5 * dt;
+            s.vy -= 6.0 * dt;
+            s.y += s.vy * dt;
+            if (s.y < 0.80) { s.phase = 0; s.x = 0.34 + Math.random() * 0.42; s.y = 2.95; s.z = (Math.random() - 0.5) * 0.68; s.vy = -1.4; }
+          }
+        }
+        const exY = s.phase === 0 ? hoodOffY * Math.max(0, (s.y - 1.6) / 1.4) : (s.phase === 1 ? deckOffY : 0);
+        dummy.position.set(s.x, s.y + exY, s.z);
+        dummy.rotation.set(s.rx, s.ry, s.rz - simT);
+        dummy.scale.set(s.sx, s.sy, s.sz);
+        dummy.updateMatrix();
+        stoneMesh.setMatrixAt(i, dummy.matrix);
+      }
+      stoneMesh.instanceMatrix.needsUpdate = true;
+
+      // Update Airflow
+      if (state.showAirflow) {
+        const airSpeed = 0.35 + ((state.suctionPa - 380) / 240) * 0.45;
+        airArrows.forEach(a => {
+          a.p = (a.p + airSpeed * dt) % 1;
+          const t = a.p;
+          const y0 = getDeckY(a.bx) - 0.18 + deckOffY;
+          const y1 = 2.75 + hoodOffY * 0.85;
+          const pull = t * t * 0.55;
+          a.mesh.position.set(a.bx + (-1.08 - a.bx) * pull, y0 + (y1 - y0) * t, a.bz * (1 - pull * 0.4));
+          a.mat.opacity = Math.sin(t * Math.PI) * 0.65;
+        });
+      }
+
+      if (state.camAnim) {
+        const a = Math.min(1, rawDt * 4.5);
+        camera.position.lerp(state.camGoalPos, a);
+        controls.target.lerp(state.camGoalTarget, a);
+        if (camera.position.distanceTo(state.camGoalPos) < 0.02) state.camAnim = false;
+      }
+
+      controls.update();
+
+      // Project 3D Pins
+      const w = window.innerWidth, h = window.innerHeight;
+      PIN_DATA.forEach((p, idx) => {
+        tmpV.copy(p.localAnchor);
+        assemblies[p.assemblyKey].localToWorld(tmpV);
+        tmpV.project(camera);
+        const el = pinEls[idx];
+        if (tmpV.z > 1) { el.style.opacity = '0'; }
+        else {
+          el.style.opacity = '1';
+          el.style.transform = `translate(-50%, -50%) translate(${((tmpV.x * 0.5 + 0.5) * w).toFixed(1)}px, ${((-tmpV.y * 0.5 + 0.5) * h).toFixed(1)}px)`;
+        }
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    renderQuiz();
+    animate();
+  </script>
+</body>
+</html>
