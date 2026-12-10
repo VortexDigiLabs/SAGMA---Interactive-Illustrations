@@ -1438,11 +1438,12 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
       {/* 3D WebGL Studio Mount */}
       <div ref={mountRef} className="absolute inset-0 h-full w-full" />
 
-      {/* ================= FLOATING TOP GLASS HUD (AI STUDIO LAYOUT) ================= */}
-      <header
-        style={{ backgroundColor: 'rgba(255, 255, 255, 0.93)', color: '#0D1B14' }}
-        className="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D8E1DB] px-3 py-2 shadow-[0_4px_18px_rgba(13,27,20,0.06)] backdrop-blur-md"
-      >
+      {/* ================= FLOATING TOP GLASS HUD + FLOW-POSITIONED STATUS & INSTRUCTOR CARD ================= */}
+      <div className="pointer-events-none absolute top-3 left-3 right-3 z-20 flex flex-col gap-2">
+        <header
+          style={{ backgroundColor: 'rgba(255, 255, 255, 0.93)', color: '#0D1B14' }}
+          className="pointer-events-auto flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D8E1DB] px-3 py-2 shadow-[0_4px_18px_rgba(13,27,20,0.06)] backdrop-blur-md"
+        >
         <div className="flex items-center gap-2.5">
           <div
             style={{ backgroundColor: '#00382B', color: '#FDB813' }}
@@ -1637,13 +1638,156 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
             Quiz ({quizCorrectCount}/5)
           </button>
         </div>
-      </header>
+        </header>
 
-      {/* ================= LIVE FLUIDIZATION STATUS PILL ================= */}
-      <div
-        className={`pointer-events-none absolute top-[72px] left-3.5 z-15 rounded-full border px-3 py-1.5 text-[11.5px] font-semibold shadow-xs transition-colors ${regimeStatus.cls}`}
-      >
-        {regimeStatus.text}
+        {/* Sub-HUD Row: Live Fluidization Status Pill (Left) + Slide-In Instructor Audio Card (Right) */}
+        <div className="flex items-start justify-between gap-3">
+          <div
+            className={`pointer-events-none rounded-full border px-3 py-1.5 text-[11.5px] font-semibold shadow-xs transition-colors ${regimeStatus.cls}`}
+          >
+            {regimeStatus.text}
+          </div>
+
+          {activePin && activePinIdx !== null && (
+            <section
+              style={{ backgroundColor: '#FFFFFF', color: '#0D1B14' }}
+              className="pointer-events-auto w-[355px] max-w-[calc(100vw-36px)] max-h-[calc(80vh-155px)] overflow-y-auto rounded-2xl border border-[#D8E1DB] p-4 shadow-[0_14px_36px_rgba(13,27,20,0.16)]"
+            >
+              <div className="mb-2.5 flex items-start justify-between gap-2">
+                <div>
+                  <span
+                    style={{ backgroundColor: '#E8F3EE', color: '#005A32' }}
+                    className="mb-1 inline-block rounded-full px-2 py-0.5 text-[10.5px] font-bold"
+                  >
+                    Pin {activePin.id} of 5
+                  </span>
+                  <h3 className="font-display text-[15px] font-extrabold leading-snug">
+                    {activePin.title}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActivePinIdx(null)}
+                  style={{ backgroundColor: '#F6F7F4', color: '#475A50' }}
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-[#D8E1DB] hover:bg-[#E8F3EE] cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* SAGMA Portrait + Role */}
+              <div
+                style={{ backgroundColor: '#F6F7F4' }}
+                className="mb-2.5 flex items-center gap-2.5 rounded-xl border border-[#D8E1DB] p-2.5"
+              >
+                <img
+                  src={activePin.avatarUrl}
+                  alt={activePin.instructor}
+                  className="h-10 w-10 shrink-0 rounded-full border border-[#005A32]/30 object-cover"
+                />
+                <div>
+                  <strong className="block text-[12.5px] font-bold">{activePin.instructor}</strong>
+                  <span style={{ color: '#475A50' }} className="text-[11px]">
+                    {activePin.role}
+                  </span>
+                </div>
+              </div>
+
+              {/* ElevenLabs HTML5 Audio Player & Scrub Bar */}
+              <div
+                style={{ backgroundColor: '#F4F7F5' }}
+                className="mb-2.5 flex items-center gap-2.5 rounded-xl border border-[#D8E1DB] px-2.5 py-2"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    const a = audioRef.current;
+                    if (!a) return;
+                    if (a.paused) {
+                      a.play()
+                        .then(() => setIsAudioPlaying(true))
+                        .catch(() => {});
+                    } else {
+                      a.pause();
+                      setIsAudioPlaying(false);
+                    }
+                  }}
+                  style={{ backgroundColor: '#005A32', color: '#FFFFFF' }}
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-lg cursor-pointer"
+                  title={isAudioPlaying ? 'Pause voiceover' : 'Play voiceover'}
+                >
+                  {isAudioPlaying ? (
+                    <Pause className="h-3.5 w-3.5" />
+                  ) : (
+                    <Play className="h-3.5 w-3.5 ml-0.5" />
+                  )}
+                </button>
+
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={0.5}
+                  value={audioProgress}
+                  onChange={(e) => {
+                    const pct = Number(e.target.value);
+                    setAudioProgress(pct);
+                    const a = audioRef.current;
+                    if (a && a.duration > 0) {
+                      a.currentTime = (pct / 100) * a.duration;
+                    }
+                  }}
+                  className="h-1.5 flex-1 accent-[#005A32] cursor-pointer"
+                />
+
+                <span
+                  style={{ color: '#475A50' }}
+                  className="text-[10.5px] font-semibold tabular-nums"
+                >
+                  {formatSec(audioCurrentSec)} / {formatSec(audioDuration)}
+                </span>
+              </div>
+
+              {/* Transcript Box */}
+              <p
+                style={{ backgroundColor: '#FAFBFA', color: '#0D1B14' }}
+                className="mb-3 rounded-r-lg border-l-[3px] border-[#005A32] px-3 py-2.5 text-[12.5px] leading-relaxed select-text"
+              >
+                {activePin.script}
+              </p>
+
+              {/* Card Footer */}
+              <div className="flex items-center justify-between gap-2 border-t border-[#D8E1DB] pt-2.5">
+                <button
+                  type="button"
+                  onClick={() => openQuizAt(activePinIdx)}
+                  style={{ backgroundColor: '#FFF8E6', borderColor: '#E2B857', color: '#7C5300' }}
+                  className="rounded-lg border px-2.5 py-1.5 text-[11.5px] font-bold cursor-pointer"
+                >
+                  Answer Q{activePin.id}
+                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => selectPin((activePinIdx + 4) % 5, true)}
+                    style={{ backgroundColor: '#FFFFFF', color: '#0D1B14' }}
+                    className="rounded-lg border border-[#D8E1DB] px-2.5 py-1.5 text-[11.5px] font-semibold hover:bg-[#E8F3EE] cursor-pointer"
+                  >
+                    &larr; Prev
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => selectPin((activePinIdx + 1) % 5, true)}
+                    style={{ backgroundColor: '#005A32', color: '#FFFFFF' }}
+                    className="rounded-lg px-2.5 py-1.5 text-[11.5px] font-semibold hover:bg-[#004626] cursor-pointer"
+                  >
+                    Next &rarr;
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+        </div>
       </div>
 
       {/* ================= FLOATING BOTTOM-LEFT PHYSICS LEGEND ================= */}
@@ -1722,147 +1866,6 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
           );
         })}
       </div>
-
-      {/* ================= SLIDE-IN FLOATING INSTRUCTOR & ELEVENLABS AUDIO CARD ================= */}
-      {activePin && activePinIdx !== null && (
-        <section
-          style={{ backgroundColor: '#FFFFFF', color: '#0D1B14' }}
-          className="absolute top-[74px] right-3.5 z-25 w-[355px] max-w-[calc(100%-28px)] max-h-[calc(100%-148px)] overflow-y-auto rounded-2xl border border-[#D8E1DB] p-4 shadow-[0_14px_36px_rgba(13,27,20,0.16)]"
-        >
-          <div className="mb-2.5 flex items-start justify-between gap-2">
-            <div>
-              <span
-                style={{ backgroundColor: '#E8F3EE', color: '#005A32' }}
-                className="mb-1 inline-block rounded-full px-2 py-0.5 text-[10.5px] font-bold"
-              >
-                Pin {activePin.id} of 5
-              </span>
-              <h3 className="font-display text-[15px] font-extrabold leading-snug">
-                {activePin.title}
-              </h3>
-            </div>
-            <button
-              type="button"
-              onClick={() => setActivePinIdx(null)}
-              style={{ backgroundColor: '#F6F7F4', color: '#475A50' }}
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-[#D8E1DB] hover:bg-[#E8F3EE] cursor-pointer"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          {/* SAGMA Portrait + Role */}
-          <div
-            style={{ backgroundColor: '#F6F7F4' }}
-            className="mb-2.5 flex items-center gap-2.5 rounded-xl border border-[#D8E1DB] p-2.5"
-          >
-            <img
-              src={activePin.avatarUrl}
-              alt={activePin.instructor}
-              className="h-10 w-10 shrink-0 rounded-full border border-[#005A32]/30 object-cover"
-            />
-            <div>
-              <strong className="block text-[12.5px] font-bold">{activePin.instructor}</strong>
-              <span style={{ color: '#475A50' }} className="text-[11px]">
-                {activePin.role}
-              </span>
-            </div>
-          </div>
-
-          {/* ElevenLabs HTML5 Audio Player & Scrub Bar */}
-          <div
-            style={{ backgroundColor: '#F4F7F5' }}
-            className="mb-2.5 flex items-center gap-2.5 rounded-xl border border-[#D8E1DB] px-2.5 py-2"
-          >
-            <button
-              type="button"
-              onClick={() => {
-                const a = audioRef.current;
-                if (!a) return;
-                if (a.paused) {
-                  a.play()
-                    .then(() => setIsAudioPlaying(true))
-                    .catch(() => {});
-                } else {
-                  a.pause();
-                  setIsAudioPlaying(false);
-                }
-              }}
-              style={{ backgroundColor: '#005A32', color: '#FFFFFF' }}
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg cursor-pointer"
-              title={isAudioPlaying ? 'Pause voiceover' : 'Play voiceover'}
-            >
-              {isAudioPlaying ? (
-                <Pause className="h-3.5 w-3.5" />
-              ) : (
-                <Play className="h-3.5 w-3.5 ml-0.5" />
-              )}
-            </button>
-
-            <input
-              type="range"
-              min={0}
-              max={100}
-              step={0.5}
-              value={audioProgress}
-              onChange={(e) => {
-                const pct = Number(e.target.value);
-                setAudioProgress(pct);
-                const a = audioRef.current;
-                if (a && a.duration > 0) {
-                  a.currentTime = (pct / 100) * a.duration;
-                }
-              }}
-              className="h-1.5 flex-1 accent-[#005A32] cursor-pointer"
-            />
-
-            <span
-              style={{ color: '#475A50' }}
-              className="text-[10.5px] font-semibold tabular-nums"
-            >
-              {formatSec(audioCurrentSec)} / {formatSec(audioDuration)}
-            </span>
-          </div>
-
-          {/* Transcript Box */}
-          <p
-            style={{ backgroundColor: '#FAFBFA', color: '#0D1B14' }}
-            className="mb-3 rounded-r-lg border-l-[3px] border-[#005A32] px-3 py-2.5 text-[12.5px] leading-relaxed select-text"
-          >
-            {activePin.script}
-          </p>
-
-          {/* Card Footer */}
-          <div className="flex items-center justify-between gap-2 border-t border-[#D8E1DB] pt-2.5">
-            <button
-              type="button"
-              onClick={() => openQuizAt(activePinIdx)}
-              style={{ backgroundColor: '#FFF8E6', borderColor: '#E2B857', color: '#7C5300' }}
-              className="rounded-lg border px-2.5 py-1.5 text-[11.5px] font-bold cursor-pointer"
-            >
-              Answer Q{activePin.id}
-            </button>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => selectPin((activePinIdx + 4) % 5, true)}
-                style={{ backgroundColor: '#FFFFFF', color: '#0D1B14' }}
-                className="rounded-lg border border-[#D8E1DB] px-2.5 py-1.5 text-[11.5px] font-semibold hover:bg-[#E8F3EE] cursor-pointer"
-              >
-                &larr; Prev
-              </button>
-              <button
-                type="button"
-                onClick={() => selectPin((activePinIdx + 1) % 5, true)}
-                style={{ backgroundColor: '#005A32', color: '#FFFFFF' }}
-                className="rounded-lg px-2.5 py-1.5 text-[11.5px] font-semibold hover:bg-[#004626] cursor-pointer"
-              >
-                Next &rarr;
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* ================= FLOATING SINGLE-ROW BOTTOM PIN DOCK + 2-MIN GUIDED TOUR ================= */}
       <nav className="absolute bottom-3 left-1/2 z-20 max-w-[calc(100%-20px)] -translate-x-1/2">
