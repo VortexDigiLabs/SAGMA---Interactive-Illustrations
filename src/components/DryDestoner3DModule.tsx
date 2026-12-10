@@ -106,7 +106,7 @@ const PINS: PinConfig[] = [
     avatarUrl: '/images/avatars/thabo.png',
     audioUrl: '/audio/04_thabo_cleanflow.mp3',
     transcript:
-      'Number four shows the Cleaned Product Flow. Because the fluidized wheat kernels float on the air cushion without touching the vibrating mesh, gravity pulls the clean layer smoothly downhill, gliding right over the heavy stones below, into the lower-left discharge chute, safe for the First Break roller mills.',
+      'Number four shows the Cleaned Product Flow. Because the fluidized white maize kernels float on the air cushion without touching the vibrating mesh, gravity pulls the clean layer smoothly downhill, gliding right over the heavy stones below, into the lower-left discharge chute, safe for the First Break roller mills.',
   },
   {
     id: 5,
@@ -276,6 +276,9 @@ function createPerforatedTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+const DEFAULT_CAM_POS: [number, number, number] = [-2.35, 2.9, 8.25];
+const DEFAULT_CAM_TARGET: [number, number, number] = [0.05, 1.55, 0];
+
 interface DryDestoner3DModuleProps {
   onQuizCompleted?: () => void;
 }
@@ -287,7 +290,7 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
   // Operator & Simulation State
   const [suctionPa, setSuctionPa] = useState<number>(500);
   const [deckAngleDeg, setDeckAngleDeg] = useState<number>(7);
-  const [product, setProduct] = useState<ProductType>('wheat');
+  const [product, setProduct] = useState<ProductType>('white_maize');
   const [explodedPct, setExplodedPct] = useState<number>(0);
   const [showAirflow, setShowAirflow] = useState<boolean>(true);
   const [xrayHousing, setXrayHousing] = useState<boolean>(false);
@@ -313,7 +316,7 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
   const stateRef = useRef({
     suctionPa: 500,
     deckAngleDeg: 7,
-    product: 'wheat' as ProductType,
+    product: 'white_maize' as ProductType,
     explodedPct: 0,
     showAirflow: true,
     xrayHousing: false,
@@ -338,8 +341,8 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
     target: THREE.Vector3;
     active: boolean;
   }>({
-    pos: new THREE.Vector3(-1.85, 2.65, 6.8),
-    target: new THREE.Vector3(0.05, 1.5, 0),
+    pos: new THREE.Vector3(...DEFAULT_CAM_POS),
+    target: new THREE.Vector3(...DEFAULT_CAM_TARGET),
     active: false,
   });
 
@@ -378,8 +381,8 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
     setTourActive(false);
     if (tourTimerRef.current) window.clearTimeout(tourTimerRef.current);
     cameraGoalRef.current = {
-      pos: new THREE.Vector3(-1.85, 2.65, 6.8),
-      target: new THREE.Vector3(0.05, 1.5, 0),
+      pos: new THREE.Vector3(...DEFAULT_CAM_POS),
+      target: new THREE.Vector3(...DEFAULT_CAM_TARGET),
       active: true,
     };
   }, []);
@@ -448,7 +451,7 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
       0.1,
       60
     );
-    camera.position.set(-1.85, 2.65, 6.8);
+    camera.position.set(...DEFAULT_CAM_POS);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(container.clientWidth, container.clientHeight);
@@ -468,7 +471,7 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.target.set(0.05, 1.5, 0);
+    controls.target.set(...DEFAULT_CAM_TARGET);
     controls.minDistance = 2.4;
     controls.maxDistance = 12.0;
     controls.maxPolarAngle = Math.PI / 2 - 0.04;
@@ -777,11 +780,12 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
     addBox(assemblyHood, 1.06, 0.48, 1.32, 0.55, 2.94, 0, matStainless);
     addBox(assemblyHood, 1.24, 0.06, 1.48, 0.55, 3.18, 0, matStainless);
     addBox(assemblyHood, 0.84, 0.34, 0.05, 0.55, 2.94, 0.67, matGlass);
-    // Adjustable pirate-air deflector plate + golden grain pile inside hopper
+    // Adjustable pirate-air deflector plate + grain pile inside hopper
     addBox(assemblyHood, 0.05, 0.38, 1.22, 0.24, 2.78, 0, matEmerald, -0.24);
+    const grainPileMat = new THREE.MeshStandardMaterial({ color: '#F6F3EB', roughness: 0.65 });
     const grainPile = new THREE.Mesh(
       new THREE.ConeGeometry(0.42, 0.34, 16),
-      new THREE.MeshStandardMaterial({ color: '#D8B26E', roughness: 0.65 })
+      grainPileMat
     );
     grainPile.position.set(0.58, 2.84, 0);
     assemblyHood.add(grainPile);
@@ -805,7 +809,7 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
     // =====================================================
     const GRAIN_COUNT = 550;
     const STONE_COUNT = 180;
-    const grainMat = new THREE.MeshStandardMaterial({ color: '#D8B26E', roughness: 0.48, metalness: 0.05 });
+    const grainMat = new THREE.MeshStandardMaterial({ color: '#F6F3EB', roughness: 0.48, metalness: 0.05 });
     const stoneMat = new THREE.MeshStandardMaterial({ color: '#4B4E53', roughness: 0.85, metalness: 0.18 });
 
     const grainMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.028, 8, 8), grainMat, GRAIN_COUNT);
@@ -874,12 +878,14 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
       matEmeraldHousing.transparent = st.xrayHousing;
       matEmeraldHousing.opacity = st.xrayHousing ? 0.24 : 1.0;
 
-      // Product colour lock (Soft Wheat vs White Maize)
-      grainMat.color.set(st.product === 'wheat' ? '#D8B26E' : '#F6F3EB');
+      // Product colour lock (White Maize default vs Soft Wheat)
+      const grainHex = st.product === 'wheat' ? '#D8B26E' : '#F6F3EB';
+      grainMat.color.set(grainHex);
+      grainPileMat.color.set(grainHex);
 
-      // Suction physics regimes
-      const isLow = st.suctionPa < 440;
-      const isHigh = st.suctionPa > 560;
+      // Suction physics regimes (optimal 450–550 Pa)
+      const isLow = st.suctionPa < 450;
+      const isHigh = st.suctionPa > 550;
       const slopeFactor = st.deckAngleDeg / 7;
 
       // Update 550 Grain Kernels
@@ -979,18 +985,32 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
 
     animId = requestAnimationFrame(animate);
 
-    const onResize = () => {
-      if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
-    };
-    window.addEventListener('resize', onResize);
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect;
+        if (width > 0 && height > 0) {
+          camera.aspect = width / height;
+          camera.updateProjectionMatrix();
+          renderer.setSize(width, height);
+        }
+      }
+    });
+    resizeObserver.observe(container);
 
     return () => {
       cancelAnimationFrame(animId);
-      window.removeEventListener('resize', onResize);
+      resizeObserver.disconnect();
       window.removeEventListener('sagma-theme-change', onThemeChange);
+      scene.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          obj.geometry?.dispose();
+          if (Array.isArray(obj.material)) {
+            obj.material.forEach((m) => m.dispose());
+          } else {
+            obj.material?.dispose();
+          }
+        }
+      });
       controls.dispose();
       envTex.dispose();
       pmrem.dispose();
@@ -1008,11 +1028,11 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
   const activePin = PINS.find((p) => p.id === activePinId) || null;
 
   const suctionStatus =
-    suctionPa < 440
-      ? { label: 'Low suction: stones contaminating clean grain', cls: 'bg-amber-50 text-amber-800 border-amber-300' }
-      : suctionPa > 560
-        ? { label: 'Excessive suction: clean grain pulled into exhaust', cls: 'bg-rose-50 text-rose-800 border-rose-300' }
-        : { label: 'Optimal fluidization (>99.5% stone removal)', cls: 'bg-[#EDF2EE] text-[#005A32] border-[#005A32]/30' };
+    suctionPa < 450
+      ? { label: 'Low suction (<450 Pa): stones contaminating clean grain', cls: 'bg-amber-50 text-amber-800 border-amber-300' }
+      : suctionPa > 550
+        ? { label: 'Excessive suction (>550 Pa): clean grain pulled into exhaust', cls: 'bg-rose-50 text-rose-800 border-rose-300' }
+        : { label: 'Optimal fluidization (450–550 Pa · >99.5% stone removal)', cls: 'bg-[#EDF2EE] text-[#005A32] border-[#005A32]/30' };
 
   const quizScore = QUIZ_QUESTIONS.reduce(
     (acc, q, idx) => (quizAnswers[idx] === q.correctIndex ? acc + 1 : acc),
@@ -1042,24 +1062,6 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D8E1DB] bg-white p-4">
         <div className="flex flex-wrap items-center gap-2">
           <button
-            onClick={tourActive ? stopGuidedTour : startGuidedTour}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#005A32] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#004626] transition-colors cursor-pointer"
-          >
-            {tourActive ? <Square className="h-4 w-4" /> : <Compass className="h-4 w-4" />}
-            <span>{tourActive ? 'Stop Guided Tour' : '2-Min Guided Tour'}</span>
-          </button>
-
-          {tourActive && activePinId !== null && activePinId < 5 && (
-            <button
-              onClick={() => focusPin(activePinId + 1, true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8E1DB] bg-[#F6F7F4] px-3.5 py-2.5 text-sm font-medium text-[#0D1B14] hover:bg-[#EDF2EE] cursor-pointer"
-            >
-              <SkipForward className="h-4 w-4" />
-              <span>Skip Pin</span>
-            </button>
-          )}
-
-          <button
             onClick={() => setSpecsOpen(true)}
             className="inline-flex items-center gap-2 rounded-xl border border-[#D8E1DB] bg-white px-4 py-2.5 text-sm font-medium text-[#0D1B14] hover:bg-[#EDF2EE] transition-colors cursor-pointer"
           >
@@ -1077,6 +1079,16 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
             <ClipboardCheck className="h-4 w-4" />
             <span>5-Question Quiz</span>
           </button>
+
+          {tourActive && activePinId !== null && activePinId < 5 && (
+            <button
+              onClick={() => focusPin(activePinId + 1, true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8E1DB] bg-[#F6F7F4] px-3.5 py-2.5 text-sm font-medium text-[#0D1B14] hover:bg-[#EDF2EE] cursor-pointer"
+            >
+              <SkipForward className="h-4 w-4" />
+              <span>Skip Pin</span>
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -1195,8 +1207,8 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
         )}
       </div>
 
-      {/* Bottom Pin Dock (1-5) */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+      {/* Single-Row Bottom Pin Dock (Pins 1-5 + Right-End 2-Min Guided Tour) */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
         {PINS.map((pin) => (
           <button
             key={pin.id}
@@ -1213,6 +1225,14 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
             <span className="text-xs font-semibold leading-tight">{pin.shortLabel}</span>
           </button>
         ))}
+
+        <button
+          onClick={tourActive ? stopGuidedTour : startGuidedTour}
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#005A32] p-3 text-xs font-semibold text-white hover:bg-[#004626] transition-colors cursor-pointer shadow-xs"
+        >
+          {tourActive ? <Square className="h-4 w-4 shrink-0" /> : <Compass className="h-4 w-4 shrink-0" />}
+          <span>{tourActive ? 'Stop Guided Tour' : '2-Min Guided Tour'}</span>
+        </button>
       </div>
 
       {/* Operator Tuning Controls Panel */}
@@ -1253,9 +1273,14 @@ export function DryDestoner3DModule({ onQuizCompleted }: DryDestoner3DModuleProp
 
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs font-semibold text-[#0D1B14]">
-            <span className="inline-flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setExplodedPct((v) => (v > 0 ? 0 : 100))}
+              className="inline-flex items-center gap-1.5 hover:text-[#005A32] cursor-pointer"
+              title="Toggle Exploded View (0% / 100%)"
+            >
               <Layers className="h-4 w-4 text-[#005A32]" /> Exploded View
-            </span>
+            </button>
             <span className="text-[#005A32]">{explodedPct}%</span>
           </div>
           <input
