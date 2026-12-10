@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #f6f7f4;
+  --bg-surface: #ffffff;
+  --bg-tint: #edf2ee;
+  --ink-primary: #0d1b14;
+  --ink-muted: #475a50;
+  --brand-green: #005a32;
+  --brand-green-hover: #004626;
+  --accent-wheat: #b97d10;
+  --border-subtle: #d8e1db;
+}
+
+html.dark {
+  --bg-page: #0b120f;
+  --bg-surface: #121c18;
+  --bg-tint: #192822;
+  --ink-primary: #eef3f0;
+  --ink-muted: #9eb3a8;
+  --brand-green: #0f8a54;
+  --brand-green-hover: #14a364;
+  --accent-wheat: #fdb813;
+  --border-subtle: #24362e;
+}
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-page);
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
+}
+
+/* Global dark-mode overrides for hardcoded light-studio utility classes */
+html.dark .bg-\[\#F6F7F4\] { background-color: #0b120f !important; }
+html.dark .bg-\[\#F6F7F4\]\/90 { background-color: rgba(11, 18, 15, 0.92) !important; }
+html.dark .bg-white { background-color: #121c18 !important; }
+html.dark .bg-white\/95,
+html.dark .bg-white\/96,
+html.dark .bg-white\/98 { background-color: rgba(18, 28, 24, 0.96) !important; }
+html.dark .bg-\[\#EDF2EE\] { background-color: #192822 !important; }
+html.dark .border-\[\#D8E1DB\],
+html.dark .border-\[\#D8E1DB\]\/70,
+html.dark .border-\[\#D8E1DB\]\/60 { border-color: #24362e !important; }
+html.dark .text-\[\#0D1B14\] { color: #eef3f0 !important; }
+html.dark .text-\[\#475A50\] { color: #9eb3a8 !important; }
+html.dark .text-\[\#005A32\] { color: #34d399 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "model_id": "eleven_multilingual_v2",
+  "global_lock": true,
+  "notes": "Approved global South African instructor voices for all SAGMA interactive modules.",
+  "banned_voice_ids": [
+    "pNInz6obpgDQGcFmaJgB"
+  ],
+  "approved_voices": {
+    "aisha_wheatley": {
+      "display_name": "Aisha Wheatley",
+      "role": "QA Specialist | SA Female",
+      "voice_id": "EXAVITQu4vr4xnSDxMaL",
+      "approved_clips": [
+        "01_aisha_inlet.mp3",
+        "05_aisha_rejects.mp3"
+      ],
+      "stability": 0.55,
+      "similarity_boost": 0.78
+    },
+    "caleb_millstone": {
+      "display_name": "Caleb Millstone",
+      "role": "Milling Engineer | SA Male",
+      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+      "approved_clips": [
+        "02_caleb_screen.mp3"
+      ],
+      "stability": 0.55,
+      "similarity_boost": 0.78
+    },
+    "nadia_branwell": {
+      "display_name": "Nadia Branwell",
+      "role": "Science Instructor | SA Female",
+      "voice_id": "21m00Tcm4TlvDq8ikWAM",
+      "approved_clips": [
+        "03_nadia_airstream.mp3"
+      ],
+      "stability": 0.55,
+      "similarity_boost": 0.78
+    },
+    "thabo_maizewell": {
+      "display_name": "Thabo Maizewell",
+      "role": "Lead Instructor | SA Male",
+      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+      "voice_source": "caleb_millstone (approved SA Male voice)",
+      "approved_clips": [
+        "04_thabo_cleanflow.mp3"
+      ],
+      "stability": 0.58,
+      "similarity_boost": 0.78
+    }
+  }
+}

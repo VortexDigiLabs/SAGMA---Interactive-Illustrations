@@ -1,0 +1,75 @@
+{
+  "totalDurationSec": 82.34,
+  "chapters": [
+    {
+      "id": "pin-1",
+      "pin": 1,
+      "title": "Product Inlet",
+      "speakerKey": "aisha",
+      "speakerName": "Aisha Wheatley",
+      "role": "QA Specialist",
+      "startSec": 0.0,
+      "endSec": 17.95,
+      "durationSec": 18.55,
+      "audioUrl": "/media/pins/pin1_aisha.mp3",
+      "avatarUrl": "/images/avatars/aisha.png",
+      "text": "Welcome to Pin 1, the Product Inlet. Raw wheat mixed with same-size stones enters the top feed hopper and builds up against the adjustable feed plate. This grain head forms an airtight seal that blocks pirate air and spreads wheat evenly across the deck."
+    },
+    {
+      "id": "pin-2",
+      "pin": 2,
+      "title": "Separating Screen & Vibratory Drive",
+      "speakerKey": "caleb",
+      "speakerName": "Caleb Millstone",
+      "role": "Milling Engineer",
+      "startSec": 17.95,
+      "endSec": 35.82,
+      "durationSec": 18.46,
+      "audioUrl": "/media/pins/pin2_caleb.mp3",
+      "avatarUrl": "/images/avatars/caleb.png",
+      "text": "Here at Pin 2 is the Separating Screen and Vibratory Drive. Twin counter-rotating eccentric motors oscillate the inclined wire-mesh deck at fourteen hundred and forty RPM, generating a linear uphill throw that grips dense impurities."
+    },
+    {
+      "id": "pin-3",
+      "pin": 3,
+      "title": "Upward Air Stream & Air Cushion",
+      "speakerKey": "nadia",
+      "speakerName": "Nadia Branwell",
+      "role": "Science Instructor",
+      "startSec": 35.82,
+      "endSec": 51.08,
+      "durationSec": 15.86,
+      "audioUrl": "/media/pins/pin3_nadia.mp3",
+      "avatarUrl": "/images/avatars/nadia.png",
+      "text": "Look at Pin 3, the Upward Air Stream and Air Cushion. The overhead aspiration hood pulls roughly five hundred pascals of suction upward through the perforated deck, fluidizing lighter wheat kernels into a buoyant, floating bed."
+    },
+    {
+      "id": "pin-4",
+      "pin": 4,
+      "title": "Cleaned Product Flow",
+      "speakerKey": "thabo",
+      "speakerName": "Thabo Maizewell",
+      "role": "Lead Instructor",
+      "startSec": 51.08,
+      "endSec": 66.76,
+      "durationSec": 16.28,
+      "audioUrl": "/media/pins/pin4_thabo.mp3",
+      "avatarUrl": "/images/avatars/thabo.png",
+      "text": "Now follow Pin 4, the Cleaned Product Flow. Because the fluidized wheat kernels lose direct contact with the oscillating mesh, gravity pulls them smoothly downhill to the lower-left clean wheat discharge chute, ready for conditioning."
+    },
+    {
+      "id": "pin-5",
+      "pin": 5,
+      "title": "High-Density Matter Discharge",
+      "speakerKey": "aisha",
+      "speakerName": "Aisha Wheatley",
+      "role": "QA Specialist",
+      "startSec": 66.76,
+      "endSec": 82.34,
+      "durationSec": 15.58,
+      "audioUrl": "/media/pins/pin5_aisha.mp3",
+      "avatarUrl": "/images/avatars/aisha.png",
+      "text": "Finally, Pin 5 is the High-Density Matter Discharge. Heavy stones, glass, and metal sink through the air cushion, stay locked to the vibrating mesh, and walk uphill into the upper-right stone trap, protecting your First Break roller mills."
+    }
+  ]
+}
